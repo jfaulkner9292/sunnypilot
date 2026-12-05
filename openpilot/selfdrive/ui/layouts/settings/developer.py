@@ -22,6 +22,9 @@ DESCRIPTIONS = {
     "Warning: This grants SSH access to all public keys in your GitHub settings. Never enter a GitHub username " +
     "other than your own. A comma employee will NEVER ask you to add their GitHub username."
   ),
+  'placeholder': tr_noop(
+    "PLACEHOLDER: this toggle does nothing yet. It is a stub that will be wired up to a real feature later."
+  ),
   'alpha_longitudinal': tr_noop(
     "<b>WARNING: sunnypilot longitudinal control is in alpha for this car and may disable Automatic Emergency Braking (AEB).</b><br><br>" +
     "On this car, sunnypilot defaults to the car's built-in ACC instead of sunnypilot's longitudinal control. " +
@@ -55,6 +58,14 @@ class DeveloperLayout(Widget):
       callback=self._on_enable_ssh,
     )
     self._ssh_keys = ssh_key_item(lambda: tr("SSH Keys"), description=lambda: tr(DESCRIPTIONS["ssh_key"]))
+
+    # PLACEHOLDER: stub toggle sitting next to the SSH toggle, wired up in a follow-up change
+    self._placeholder_toggle = toggle_item(
+      lambda: tr("Placeholder Toggle"),
+      description=lambda: tr(DESCRIPTIONS["placeholder"]),
+      initial_state=self._params.get_bool("PlaceholderToggle"),
+      callback=self._on_placeholder_toggle,
+    )
 
     self._joystick_toggle = toggle_item(
       lambda: tr("Joystick Debug Mode"),
@@ -98,6 +109,7 @@ class DeveloperLayout(Widget):
       self._adb_toggle,
       self._ssh_toggle,
       self._ssh_keys,
+      self._placeholder_toggle,
       self._joystick_toggle,
       self._long_maneuver_toggle,
       self._lat_maneuver_toggle,
@@ -146,6 +158,7 @@ class DeveloperLayout(Widget):
     for key, item in (
       ("AdbEnabled", self._adb_toggle),
       ("SshEnabled", self._ssh_toggle),
+      ("PlaceholderToggle", self._placeholder_toggle),
       ("JoystickDebugMode", self._joystick_toggle),
       ("LongitudinalManeuverMode", self._long_maneuver_toggle),
       ("LateralManeuverMode", self._lat_maneuver_toggle),
@@ -165,6 +178,10 @@ class DeveloperLayout(Widget):
 
   def _on_enable_ssh(self, state: bool):
     self._params.put_bool("SshEnabled", state, block=True)
+
+  def _on_placeholder_toggle(self, state: bool):
+    # PLACEHOLDER: only persists the param for now; real behavior lands in the next change
+    self._params.put_bool("PlaceholderToggle", state, block=True)
 
   def _on_joystick_debug_mode(self, state: bool):
     self._params.put_bool("JoystickDebugMode", state, block=True)
